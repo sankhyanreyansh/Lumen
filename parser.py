@@ -11,7 +11,7 @@ class Parser:
             self.advance()
             expression = self.expression()
             return expression
-        elif self.token.type_.startswith("VAR"):
+        elif self.token.type_ == "VAR":
             return self.token
         
     def term(self):
@@ -38,14 +38,10 @@ class Parser:
 
         return left_node
 
-    def extract_variable(self):
-        if self.token.type_.startswith("VAR"):
-            return self.token
-
     def statement(self):
         if self.token.type_ == "DECL":
             self.advance()
-            left_node = self.extract_variable()
+            left_node = self.token
             self.advance()
             if self.token.value == "=":
                 operator = self.token

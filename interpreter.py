@@ -5,12 +5,14 @@ class Interpreter:
         self.tree = tree
         self.data = data
 
-    def read_variable(self, name):
-        return self.data.read(name)
+    def read_var_value(self, var_name):
+        return self.data.read(var_name)
+
+    def read_var_type(self, var_name):
+        return self.data.read(var_name).type_
 
     def compute_binary(self, left_node, operator, right_node):
         if operator.value == "=":
-            left_node.type_ = f"VAR({right_node.type_})"
             self.data.write(left_node, right_node)
             return self.data.read_all()
 
@@ -33,14 +35,14 @@ class Interpreter:
         left_node = tree[0]
         if isinstance(left_node, list):
             left_node = self.interpret(left_node)
-        elif left_node.type_.startswith("VAR") and tree[1].value != "=":
-            left_node = self.read_variable(left_node.value)
+        elif left_node.type_ == "VAR" and tree[1].value != "=":
+            left_node = self.read_var_value(left_node.value)
 
         right_node = tree[2]
         if isinstance(right_node, list):
             right_node = self.interpret(right_node)
-        elif right_node.type_.startswith("VAR"):
-            right_node = self.read_variable(right_node.value)
+        elif right_node.type_ == "VAR":
+            right_node = self.read_var_value(right_node.value)
 
         operator = tree[1]
 

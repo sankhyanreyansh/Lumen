@@ -31,7 +31,7 @@ class Lexer:
                 if word in Lexer.declarations:
                     self.token = token_.Declaration(word)
                 else:
-                    self.token = token_.Variable(word)
+                    self.token = token_.Variable(word) # word is variable name
 
             self.tokens.append(self.token)
 
