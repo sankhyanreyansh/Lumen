@@ -56,6 +56,19 @@ class Interpreter:
         if tree is None:
             tree = self.tree
 
+        if isinstance(tree, list):
+            if isinstance(tree[0], token_.Conditional):
+                if tree[0].value == "if":
+                    for i, condition in enumerate(tree[1][0]):
+                        evaluation = self.interpret(condition)
+                        if bool(evaluation.value) == True:
+                            return self.interpret(tree[1][1][i])
+
+                    if len(tree[1]) == 3:
+                        return self.interpret(tree[1][2])
+                    else:
+                        return
+
         if isinstance(tree, list) and len(tree) == 2:
             operator = tree[0]
             operand = self.interpret(tree[1])

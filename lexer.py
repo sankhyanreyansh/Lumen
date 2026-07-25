@@ -8,6 +8,7 @@ class Lexer:
     boolean_ops = ["and", "or", "not"]
     special_chars = "><=!"
     comparisons = ["==", "!=", "<", ">", "<=", ">="]
+    conditionals = ["if", "elif", "else", "run"]
 
     def __init__(self, text):
         self.text = text
@@ -35,6 +36,8 @@ class Lexer:
                     self.token = token_.Declaration(word)
                 elif word in Lexer.boolean_ops:
                     self.token = token_.BooleanOp(word)
+                elif word in Lexer.conditionals:
+                    self.token = token_.Conditional(word)
                 else:
                     self.token = token_.Variable(word)
 

@@ -36,6 +36,40 @@ class Parser:
 
         return left_node
 
+    def conditional_statement(self):
+        self.advance()
+        condition = self.boolean_expression()
+
+        if self.token.value == "run":
+            self.advance()
+            action = self.statement()
+            return [condition, action]
+
+        elif self.tokens[self.indx-1].value == "run":
+            action = self.statement()
+            return [condition, action]
+
+    def conditional_statements(self):
+        conditions = []
+        actions = []
+        if_statement = self.conditional_statement()
+
+        conditions.append(if_statement[0])
+        actions.append(if_statement[1])
+
+        while self.token.value == "elif":
+            if_statement = self.conditional_statement()
+            conditions.append(if_statement[0])
+            actions.append(if_statement[1])
+        if self.token.value == "else":
+            self.advance()
+            self.advance()
+            else_action = self.statement()
+
+            return [conditions, actions, else_action]
+
+        return [conditions, actions]
+
     def comparison_expression(self):
         left_node = self.expression()
 
@@ -82,6 +116,8 @@ class Parser:
             
         elif self.token.type_ == "INT" or self.token.type_ == "FLOAT" or self.token.type_ == "VAR" or self.token.value == "(" or self.token.value in ("+", "-") or self.token.value == "not":
             return self.boolean_expression()
+        elif self.token.value == "if":
+            return [self.token, self.conditional_statements()]
 
     def parse(self):
         return self.statement()
