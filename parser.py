@@ -13,7 +13,12 @@ class Parser:
             return expression
         elif self.token.type_ == "VAR":
             return self.token
-        
+        elif self.token.value in ("+", "-"):
+            operator = self.token
+            self.advance()
+            operand = self.factor()
+            return [operator, operand]
+
     def term(self):
         left_node = self.factor()
         self.advance()
@@ -49,7 +54,7 @@ class Parser:
                 right_node = self.expression()
                 return [left_node, operator, right_node]
             
-        elif self.token.type_ == "INT" or self.token.type_ == "FLOAT" or self.token.type_ == "OP":
+        elif self.token.type_ == "INT" or self.token.type_ == "FLOAT" or self.token.type_ == "VAR" or self.token.value == "(" or self.token.value in ("+", "-"):
             return self.expression()
 
     def parse(self):

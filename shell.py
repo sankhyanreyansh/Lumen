@@ -15,7 +15,7 @@ while True:
     
     parser = Parser(tokens)
     tree = parser.parse()
-    
+
     interpreter = Interpreter(tree, data)
     result = interpreter.interpret()
     print(result)
