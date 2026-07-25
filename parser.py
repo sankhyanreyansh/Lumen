@@ -70,6 +70,17 @@ class Parser:
 
         return [conditions, actions]
 
+    def while_statement(self):
+        self.advance()
+        condition = self.boolean_expression()
+        if self.token.value == "run":
+            self.advance()
+            action = self.statement()
+            return [condition, action]
+        elif self.tokens[self.indx - 1].value == "run":
+            action = self.statement()
+            return [condition, action]
+
     def comparison_expression(self):
         left_node = self.expression()
 
@@ -118,6 +129,8 @@ class Parser:
             return self.boolean_expression()
         elif self.token.value == "if":
             return [self.token, self.conditional_statements()]
+        elif self.token.value == "while":
+            return [self.token, self.while_statement()]
 
     def parse(self):
         return self.statement()

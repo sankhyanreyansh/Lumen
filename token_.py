@@ -39,6 +39,6 @@ class Boolean(Token):
     def __init__(self, value):
         super().__init__("BOOL", value)
 
-class Conditional(Token):
+class Reserved(Token):
     def __init__(self, value):
         super().__init__("CONDITIONAL", value)

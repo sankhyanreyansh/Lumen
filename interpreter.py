@@ -57,17 +57,24 @@ class Interpreter:
             tree = self.tree
 
         if isinstance(tree, list):
-            if isinstance(tree[0], token_.Conditional):
+            if isinstance(tree[0], token_.Reserved):
                 if tree[0].value == "if":
                     for i, condition in enumerate(tree[1][0]):
                         evaluation = self.interpret(condition)
-                        if bool(evaluation.value) == True:
+                        if bool(evaluation.value):
                             return self.interpret(tree[1][1][i])
 
                     if len(tree[1]) == 3:
                         return self.interpret(tree[1][2])
                     else:
                         return
+
+                elif tree[0].value == "while":
+                    condition = self.interpret(tree[1][0])
+                    while bool(condition.value):
+                        print(self.interpret(tree[1][1]))
+                        condition = self.interpret(tree[1][0])
+                    return
 
         if isinstance(tree, list) and len(tree) == 2:
             operator = tree[0]
