@@ -1,6 +1,9 @@
 from lexer import Lexer
 from parser import Parser
 from interpreter import Interpreter
+from data import Data
+
+data = Data()
 
 while True:
     text = input(">>> ")
@@ -13,6 +16,6 @@ while True:
     parser = Parser(tokens)
     tree = parser.parse()
     
-    interpreter = Interpreter(tree)
+    interpreter = Interpreter(tree, data)
     result = interpreter.interpret()
     print(result)

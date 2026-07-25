@@ -11,6 +11,8 @@ class Parser:
             self.advance()
             expression = self.expression()
             return expression
+        elif self.token.type_.startswith("VAR"):
+            return self.token
         
     def term(self):
         left_node = self.factor()
@@ -36,8 +38,26 @@ class Parser:
 
         return left_node
 
+    def extract_variable(self):
+        if self.token.type_.startswith("VAR"):
+            return self.token
+
+    def statement(self):
+        if self.token.type_ == "DECL":
+            self.advance()
+            left_node = self.extract_variable()
+            self.advance()
+            if self.token.value == "=":
+                operator = self.token
+                self.advance()
+                right_node = self.expression()
+                return [left_node, operator, right_node]
+            
+        elif self.token.type_ == "INT" or self.token.type_ == "FLOAT" or self.token.type_ == "OP":
+            return self.expression()
+
     def parse(self):
-        return self.expression()
+        return self.statement()
 
     def advance(self):
         self.indx += 1

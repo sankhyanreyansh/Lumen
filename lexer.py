@@ -2,7 +2,9 @@ import token_
 
 class Lexer:
     digits = "0123456789"
-    operators = "+-*/()"
+    operators = "+-*/()="
+    letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    declarations = ["let"]
 
     def __init__(self, text):
         self.text = text
@@ -24,6 +26,13 @@ class Lexer:
                 self.token = token_.Operator(self.char)
                 self.advance()
 
+            elif self.char in Lexer.letters:
+                word = self.extract_word()
+                if word in Lexer.declarations:
+                    self.token = token_.Declaration(word)
+                else:
+                    self.token = token_.Variable(word)
+
             self.tokens.append(self.token)
 
         return self.tokens
@@ -39,6 +48,14 @@ class Lexer:
             self.advance()
         
         return token_.Integer(num) if not is_float else token_.Float(num)
+
+    def extract_word(self):
+        word = ""
+        while self.char in Lexer.letters and self.indx < len(self.text):
+            word += self.char
+            self.advance()
+        
+        return word
 
     def advance(self):
         self.indx += 1

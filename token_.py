@@ -17,3 +17,11 @@ class Integer(Token):
 class Float(Token):
     def __init__(self, value):
         super().__init__("FLOAT", float(value))
+
+class Declaration(Token):
+    def __init__(self, value):
+        super().__init__("DECL", value)
+
+class Variable(Token):
+    def __init__(self, value):
+        super().__init__("VAR(?)", value)
