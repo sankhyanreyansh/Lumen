@@ -12,7 +12,7 @@ while True:
     
     tokenizer = Lexer(text)
     tokens = tokenizer.tokenize()
-    
+
     parser = Parser(tokens)
     tree = parser.parse()
 

@@ -5,6 +5,9 @@ class Lexer:
     operators = "+-*/()="
     letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
     declarations = ["let"]
+    boolean_ops = ["and", "or", "not"]
+    special_chars = "><=!"
+    comparisons = ["==", "!=", "<", ">", "<=", ">="]
 
     def __init__(self, text):
         self.text = text
@@ -22,7 +25,7 @@ class Lexer:
             if self.char in Lexer.digits:
                 self.token = self.extract_num()
             
-            elif self.char in Lexer.operators:
+            elif self.char in Lexer.operators and (self.char + self.text[self.indx+1] != "=="):
                 self.token = token_.Operator(self.char)
                 self.advance()
 
@@ -30,8 +33,17 @@ class Lexer:
                 word = self.extract_word()
                 if word in Lexer.declarations:
                     self.token = token_.Declaration(word)
+                elif word in Lexer.boolean_ops:
+                    self.token = token_.BooleanOp(word)
                 else:
-                    self.token = token_.Variable(word) # word is variable name
+                    self.token = token_.Variable(word)
+
+            elif self.char in Lexer.special_chars:
+                comparison_op = ""
+                while self.char in Lexer.special_chars and self.indx < len(self.text):
+                    comparison_op += self.char
+                    self.advance()
+                self.token = token_.ComparisonOp(comparison_op)
 
             self.tokens.append(self.token)
 

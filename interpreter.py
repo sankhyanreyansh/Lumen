@@ -22,6 +22,22 @@ class Interpreter:
             output = left_node.value * right_node.value
         elif operator.value == "/":
             return token_.Float(left_node.value / right_node.value)
+        elif operator.value == ">":
+            return token_.Boolean(left_node.value > right_node.value)
+        elif operator.value == "<":
+            return token_.Boolean(left_node.value < right_node.value)
+        elif operator.value == ">=":
+            return token_.Boolean(left_node.value >= right_node.value)
+        elif operator.value == "<=":
+            return token_.Boolean(left_node.value <= right_node.value)
+        elif operator.value == "==":
+            return token_.Boolean(left_node.value == right_node.value)
+        elif operator.value == "!=":
+            return token_.Boolean(left_node.value != right_node.value)
+        elif operator.value == "and":
+            return token_.Boolean(bool(left_node.value) and bool(right_node.value))
+        elif operator.value == "or":
+            return token_.Boolean(bool(left_node.value) or bool(right_node.value))
 
         return token_.Float(output) if left_node.type_ == "FLOAT" or right_node.type_ == "FLOAT" else token_.Integer(output)
 
@@ -33,6 +49,8 @@ class Interpreter:
             return operand
         elif operator.value == "-":
             return token_.Float(-operand.value) if operand.type_ == "FLOAT" else token_.Integer(-operand.value)
+        elif operator.value == "not":
+            return token_.Boolean(not bool(operand.value))
 
     def interpret(self, tree=None):
         if tree is None:
