@@ -18,4 +18,4 @@ while True:
 
     interpreter = Interpreter(tree, data)
     result = interpreter.interpret()
-    print(result)
+    if result is not None: print(result)
