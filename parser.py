@@ -1,53 +1,109 @@
+import token_
+
+EOF = token_.Token("EOF", "")
+
 class Parser:
     def __init__(self, tokens):
         self.tokens = tokens
         self.indx = 0
-        self.token = self.tokens[self.indx]
+        self.token = self.tokens[0] if self.tokens else EOF
+
+    def peek(self):
+        index = self.indx + 1
+        return self.tokens[index] if index < len(self.tokens) else EOF
 
     def factor(self):
-        if self.token.type_ == "INT" or self.token.type_ == "FLOAT":
-            return self.token
-        elif self.token.value == "(":
+        token = self.token
+        if token.type_ in ("INT", "FLOAT", "VAR"):
+            self.advance()
+            return token
+        elif token.value == "(":
             self.advance()
             expression = self.boolean_expression()
+            if self.token.value != ")":
+                raise SyntaxError("expected ')'")
+            self.advance()
             return expression
-        elif self.token.value == "not":
-            operator = self.token
+        elif token.value in ("+", "-"):
             self.advance()
-            return [operator, self.boolean_expression()]
-        elif self.token.type_ == "VAR":
-            return self.token
-        elif self.token.value in ("+", "-"):
-            operator = self.token
-            self.advance()
-            operand = self.factor() # should i switch this to be self.boolean_expression()?
-            return [operator, operand]
+            return [token, self.factor()]
+
+        if token.type_ == "EOF":
+            raise SyntaxError("unexpected end of input")
+
+        raise SyntaxError(f"unexpected token {token.value!r}")
 
     def term(self):
         left_node = self.factor()
-        self.advance()
 
         while self.token.value in ("*", "/"):
             operator = self.token
             self.advance()
-            right_node = self.factor()
+            left_node = [left_node, operator, self.factor()]
+
+        return left_node
+
+    def expression(self):
+        left_node = self.term()
+
+        while self.token.value in ("+", "-"):
+            operator = self.token
             self.advance()
-            left_node = [left_node, operator, right_node]
+            left_node = [left_node, operator, self.term()]
+
+        return left_node
+
+    def comparison_expression(self):
+        left_node = self.expression()
+
+        if self.token.type_ == "COMP_OP":
+            operator = self.token
+            self.advance()
+            right_node = self.expression()
+            if self.token.type_ == "COMP_OP":
+                raise SyntaxError("chained comparisons are not supported; use 'and'")
+            return [left_node, operator, right_node]
+
+        return left_node
+
+    def not_expression(self):
+        if self.token.value == "not":
+            operator = self.token
+            self.advance()
+            return [operator, self.not_expression()]
+
+        return self.comparison_expression()
+
+    def and_expression(self):
+        left_node = self.not_expression()
+
+        while self.token.value == "and":
+            operator = self.token
+            self.advance()
+            left_node = [left_node, operator, self.not_expression()]
+
+        return left_node
+
+    def boolean_expression(self):
+        left_node = self.and_expression()
+
+        while self.token.value == "or":
+            operator = self.token
+            self.advance()
+            left_node = [left_node, operator, self.and_expression()]
 
         return left_node
 
     def conditional_statement(self):
+        keyword = self.token
         self.advance()
         condition = self.boolean_expression()
 
-        if self.token.value == "run":
-            self.advance()
-            action = self.statement()
-            return [condition, action]
+        if self.token.value != "run":
+            raise SyntaxError(f"expected 'run' after the {keyword.value} condition")
+        self.advance()
 
-        elif self.tokens[self.indx-1].value == "run":
-            action = self.statement()
-            return [condition, action]
+        return [condition, self.statement()]
 
     def conditional_statements(self):
         conditions = []
@@ -61,81 +117,67 @@ class Parser:
             if_statement = self.conditional_statement()
             conditions.append(if_statement[0])
             actions.append(if_statement[1])
+
         if self.token.value == "else":
             self.advance()
-            self.advance()
-            else_action = self.statement()
-
-            return [conditions, actions, else_action]
+            if self.token.value == "run":
+                self.advance()
+            return [conditions, actions, self.statement()]
 
         return [conditions, actions]
 
     def while_statement(self):
         self.advance()
         condition = self.boolean_expression()
-        if self.token.value == "run":
-            self.advance()
-            action = self.statement()
-            return [condition, action]
-        elif self.tokens[self.indx - 1].value == "run":
-            action = self.statement()
-            return [condition, action]
 
-    def comparison_expression(self):
-        left_node = self.expression()
+        if self.token.value != "run":
+            raise SyntaxError("expected 'run' after the while condition")
+        self.advance()
 
-        while self.token.type_ == "COMP_OP":
-            operator = self.token
-            self.advance()
-            right_node = self.expression()
-            left_node = [left_node, operator, right_node]
-
-        return left_node
-
-    def boolean_expression(self):
-        left_node = self.comparison_expression()
-
-        while self.token.value in ("and", "or"):
-            operator = self.token
-            self.advance()
-            right_node = self.comparison_expression()
-            left_node = [left_node, operator, right_node]
-
-        return left_node
-
-    def expression(self):
-        left_node = self.term()
-
-        while self.token.value in ("+", "-"):
-            operator = self.token
-            self.advance()
-            right_node = self.term()
-            left_node = [left_node, operator, right_node]
-
-        return left_node
+        return [condition, self.statement()]
 
     def statement(self):
         if self.token.type_ == "DECL":
             self.advance()
+            if self.token.type_ != "VAR":
+                raise SyntaxError("expected a variable name after 'let'")
             left_node = self.token
             self.advance()
-            if self.token.value == "=":
-                operator = self.token
-                self.advance()
-                right_node = self.boolean_expression()
-                return [left_node, operator, right_node]
-            
-        elif self.token.type_ == "INT" or self.token.type_ == "FLOAT" or self.token.type_ == "VAR" or self.token.value == "(" or self.token.value in ("+", "-") or self.token.value == "not":
-            return self.boolean_expression()
-        elif self.token.value == "if":
+            if self.token.value != "=":
+                raise SyntaxError("expected '=' after the variable name")
+            operator = self.token
+            self.advance()
+            return [left_node, operator, self.boolean_expression()]
+
+        if self.token.type_ == "VAR" and self.peek().value == "=":
+            left_node = self.token
+            self.advance()
+            operator = self.token
+            self.advance()
+            return [left_node, operator, self.boolean_expression()]
+
+        if self.token.value == "if":
             return [self.token, self.conditional_statements()]
-        elif self.token.value == "while":
+
+        if self.token.value == "while":
             return [self.token, self.while_statement()]
 
+        if self.token.type_ in ("INT", "FLOAT", "VAR") or self.token.value in ("(", "+", "-", "not"):
+            return self.boolean_expression()
+
+        if self.token.type_ == "EOF":
+            raise SyntaxError("unexpected end of input")
+
+        raise SyntaxError(f"unexpected token {self.token.value!r}")
+
     def parse(self):
-        return self.statement()
+        tree = self.statement()
+
+        if self.token.type_ != "EOF":
+            raise SyntaxError(f"unexpected token {self.token.value!r}")
+
+        return tree
 
     def advance(self):
         self.indx += 1
-        if self.indx < len(self.tokens):
-            self.token = self.tokens[self.indx]
+        self.token = self.tokens[self.indx] if self.indx < len(self.tokens) else EOF

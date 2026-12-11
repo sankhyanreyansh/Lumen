@@ -13,7 +13,7 @@ class Lexer:
     def __init__(self, text):
         self.text = text
         self.indx = 0
-        self.char = self.text[self.indx]
+        self.char = self.text[self.indx] if self.text else ""
         self.tokens = []
         self.token = None
     
@@ -26,7 +26,7 @@ class Lexer:
             if self.char in Lexer.digits:
                 self.token = self.extract_num()
             
-            elif self.char in Lexer.operators and (self.char + self.text[self.indx+1] != "=="):
+            elif self.char in Lexer.operators and self.text[self.indx:self.indx+2] != "==":
                 self.token = token_.Operator(self.char)
                 self.advance()
 
@@ -43,10 +43,15 @@ class Lexer:
 
             elif self.char in Lexer.special_chars:
                 comparison_op = ""
-                while self.char in Lexer.special_chars and self.indx < len(self.text):
+                while self.indx < len(self.text) and self.char in Lexer.special_chars:
                     comparison_op += self.char
                     self.advance()
+                if comparison_op not in Lexer.comparisons:
+                    raise ValueError(f"invalid operator {comparison_op!r}")
                 self.token = token_.ComparisonOp(comparison_op)
+
+            else:
+                raise ValueError(f"unexpected character {self.char!r} at index {self.indx}")
 
             self.tokens.append(self.token)
 
@@ -56,8 +61,10 @@ class Lexer:
         num = ""
         is_float = False
 
-        while (self.char in Lexer.digits or self.char == ".") and self.indx < len(self.text):
+        while self.indx < len(self.text) and (self.char in Lexer.digits or self.char == "."):
             if self.char == ".":
+                if is_float:
+                    raise ValueError(f"invalid number {num + '.'!r}")
                 is_float = True
             num += self.char
             self.advance()
@@ -66,7 +73,7 @@ class Lexer:
 
     def extract_word(self):
         word = ""
-        while self.char in Lexer.letters and self.indx < len(self.text):
+        while self.indx < len(self.text) and self.char in Lexer.letters:
             word += self.char
             self.advance()
         

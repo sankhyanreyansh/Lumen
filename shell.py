@@ -6,16 +6,25 @@ from data import Data
 data = Data()
 
 while True:
-    text = input(">>> ")
-    if text == "exit":
+    try:
+        text = input(">>> ")
+    except (EOFError, KeyboardInterrupt):
+        print()
         break
-    
-    tokenizer = Lexer(text)
-    tokens = tokenizer.tokenize()
+    if text.strip() == "exit":
+        break
+    if not text.strip():
+        continue
 
-    parser = Parser(tokens)
-    tree = parser.parse()
+    try:
+        tokenizer = Lexer(text)
+        tokens = tokenizer.tokenize()
 
-    interpreter = Interpreter(tree, data)
-    result = interpreter.interpret()
-    if result is not None: print(result)
+        parser = Parser(tokens)
+        tree = parser.parse()
+
+        interpreter = Interpreter(tree, data)
+        result = interpreter.interpret()
+        if result is not None: print(result)
+    except Exception as e:
+        print(f"error: {e}")

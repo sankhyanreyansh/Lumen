@@ -11,7 +11,7 @@ class Interpreter:
     def compute_binary(self, left_node, operator, right_node):
         if operator.value == "=":
             self.data.write(left_node, right_node)
-            return self.data.read_all()
+            return
 
         output = None
         if operator.value == "+":
@@ -72,7 +72,7 @@ class Interpreter:
                 elif tree[0].value == "while":
                     condition = self.interpret(tree[1][0])
                     while bool(condition.value):
-                        print(self.interpret(tree[1][1]))
+                        self.interpret(tree[1][1])
                         condition = self.interpret(tree[1][0])
                     return
 
@@ -91,12 +91,17 @@ class Interpreter:
             elif left_node.type_ == "VAR" and tree[1].value != "=":
                 left_node = self.read_var_value(left_node.value)
 
+            operator = tree[1]
+
+            if operator.value == "and" and not bool(left_node.value):
+                return token_.Boolean(False)
+            elif operator.value == "or" and bool(left_node.value):
+                return token_.Boolean(True)
+
             right_node = tree[2]
             if isinstance(right_node, list):
                 right_node = self.interpret(right_node)
             elif right_node.type_ == "VAR":
                 right_node = self.read_var_value(right_node.value)
-
-            operator = tree[1]
 
             return self.compute_binary(left_node, operator, right_node)
